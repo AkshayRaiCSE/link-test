@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a link before you open it</title>
+<style>
+  :root { --bg:#eef2f7; --card:#fff; --ink:#14213d; --line:#b8c4d6; --warn:#9a4d00; --ok:#1d6b45; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#101828; --card:#1a2438; --ink:#e8eefc; --line:#3b4a68; --warn:#ffb454; --ok:#6fd8a4; color-scheme: dark; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font:1rem/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:40rem; margin:auto; padding:3rem 1rem; }
+  h1 { font-size:2rem; line-height:1.15; }
+  form { display:flex; gap:.5rem; flex-wrap:wrap; }
+  input, button { font:inherit; padding:.75rem; border:2px solid var(--ink); border-radius:6px; }
+  input { flex:1; min-width:14rem; background:var(--card); color:var(--ink); }
+  button { background:var(--ink); color:var(--bg); cursor:pointer; }
+  li, p { overflow-wrap:anywhere; }
+  #route { list-style:none; padding:0; }
+  #route li { border-left:3px solid var(--line); padding:0 0 1rem 1rem; }
+  #route li:last-child { border-color:var(--ink); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>See where a link goes before you open it</h1>
+  <form id="form">
+    <input id="link" placeholder="https://..." aria-label="Link to check" required>
+    <button>Check link</button>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="result" hidden>
+    <h2 id="verdict"></h2>
+    <ul id="warnings"></ul>
+    <h3>Route</h3>
+    <ol id="route"></ol>
+    <h3>What it reveals</h3>
+    <ul id="trackers"></ul>
+    <h3>Link without tracking</h3>
+    <p id="clean"></p>
+  </section>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  // textContent keeps a nasty link from running as code on this page
+  function list(id, items) {
+    $(id).replaceChildren(...items.map((text) => Object.assign(document.createElement('li'), { textContent: text })));
+  }
+  $('form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    $('result').hidden = true;
+    $('status').textContent = 'Checking...';
+    try {
+      const reply = await fetch('/api/check?url=' + encodeURIComponent($('link').value.trim()));
+      const data = await reply.json();
+      if (!reply.ok) { $('status').textContent = data.error; return; }
+      $('verdict').textContent = data.verdict;
+      $('verdict').style.color = data.warnings.length ? 'var(--warn)' : 'var(--ok)';
+      list('warnings', data.warnings);
+      list('route', data.chain);
+      list('trackers', data.trackers.length ? data.trackers.map((t) => `${t.name}: ${t.meaning}`) : ['No known trackers found']);
+      $('clean').textContent = data.cleanLink;
+      $('status').textContent = '';
+      $('result').hidden = false;
+    } catch {
+      $('status').textContent = 'Could not reach the checker. Is the server running?';
+    }
+  });
+</script>
+</body>
+</html>
