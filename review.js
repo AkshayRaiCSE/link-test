@@ -3,7 +3,7 @@ const { checkLink } = require('./checks');
 const { xray, receipt } = require('./xray');
 
 // Turns the redirect result into a review a person can read
-function review({ chain, error, status, download }) {
+function review({ chain, error, status, download, skipped }) {
   const first = new URL(chain[0]);
   const last = new URL(chain[chain.length - 1]);
 
@@ -26,11 +26,14 @@ function review({ chain, error, status, download }) {
   if (error) add(`Could not finish checking: ${error}`);
   if (trackers.size) add('Carries tracking information');
 
+  if (skipped) add('This looks like a one-time link, so it was not opened. Check the real site name in Link X-ray.');
+
   const warnings = [...found.keys()];
   const serious = [...found.values()].includes(true);
 
   return {
     chain,
+    skipped: Boolean(skipped),
     xray: { pasted: xray(chain[0]), final: xray(last.href) },
     receipt: receipt(chain),
     cleanLink: analyzeUrl(last.href).cleanLink,

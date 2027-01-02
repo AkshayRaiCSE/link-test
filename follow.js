@@ -48,13 +48,21 @@ function visit(url) {
   });
 }
 
+// Links that may work only once, so visiting could use them up
+function looksOneTime(link) {
+  const url = new URL(link);
+  const words = [url.pathname, ...url.searchParams.keys()].join(' ').toLowerCase().split(/[^a-z]+/);
+  return ['reset', 'token', 'otp', 'magic', 'confirm', 'activate', 'verify', 'invite', 'unsubscribe'].some((w) => words.includes(w));
+}
+
 // Follows redirects one by one and remembers each stop
-async function followRedirects(link, visitOne = visit, limit = 10) {
+async function followRedirects(link, visitOne = visit, limit = 10, force = false) {
   let url = new URL(link);
   const chain = [url.href];
 
   try {
     for (let i = 0; i < limit; i++) {
+      if (!force && looksOneTime(url)) return { chain, skipped: true };
       const { status, location, download } = await visitOne(url);
       if (status < 300 || status >= 400 || !location) return { chain, status, download };
       url = new URL(location, url); // location can be a short path
@@ -66,7 +74,7 @@ async function followRedirects(link, visitOne = visit, limit = 10) {
   }
 }
 
-module.exports = { followRedirects, isPublicIp };
+module.exports = { looksOneTime, followRedirects, isPublicIp };
 
 if (require.main === module) {
   const link = process.argv[2];

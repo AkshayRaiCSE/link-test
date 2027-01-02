@@ -54,7 +54,7 @@
       <button type="button" data-tab="receipt">Privacy receipt</button>
     </nav>
     <div id="summary">
-      <div class="card"><h2 id="verdict"></h2><ul id="warnings"></ul></div>
+      <div class="card"><h2 id="verdict"></h2><ul id="warnings"></ul><div id="anyway" hidden><button type="button" id="force">Check anyway</button><p>This visits the link from our server and may use it up.</p></div></div>
       <div class="card"><b>Route</b><ol id="route"></ol><b>Link without tracking</b><div id="clean"></div></div>
     </div>
     <div id="xray">
@@ -111,18 +111,19 @@
   document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
   document.querySelectorAll('.switch button').forEach((b) => b.addEventListener('click', () => showXray(b.dataset.link)));
 
-  $('form').addEventListener('submit', async (event) => {
-    event.preventDefault();
+  let checked = '';
+  async function check(force) {
     $('result').hidden = true;
     $('status').textContent = 'Checking...';
     try {
-      const reply = await fetch('/api/check?url=' + encodeURIComponent($('link').value.trim()));
+      const reply = await fetch('/api/check?url=' + encodeURIComponent(checked) + (force ? '&force=1' : ''));
       data = await reply.json();
       if (!reply.ok) { $('status').textContent = data.error; return; }
       $('verdict').textContent = data.verdict;
       list('warnings', data.warnings);
       list('route', data.chain);
       $('clean').textContent = data.cleanLink;
+      $('anyway').hidden = !data.skipped;
       showXray('final');
       showReceipt();
       showTab('summary');
@@ -131,7 +132,13 @@
     } catch {
       $('status').textContent = 'Could not reach the checker. Please try again.';
     }
+  }
+  $('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    checked = $('link').value.trim(); // "Check anyway" reuses exactly this link
+    check(false);
   });
+  $('force').addEventListener('click', () => check(true));
 </script>
 </body>
 </html>

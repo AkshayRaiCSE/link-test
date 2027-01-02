@@ -22,7 +22,7 @@ const server = http.createServer(async (req, res) => {
       if (link.length > 2000 || !/^https?:\/\//i.test(link) || !URL.canParse(link)) {
         return send(res, 400, 'application/json', JSON.stringify({ error: 'Paste a full link starting with http:// or https://' }));
       }
-      const result = review(await followRedirects(link));
+      const result = review(await followRedirects(link, undefined, undefined, searchParams.get('force') === '1'));
       return send(res, 200, 'application/json', JSON.stringify(result));
     }
 

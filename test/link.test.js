@@ -43,3 +43,13 @@ test('x-ray finds the real site behind a disguise', () => {
   const real = xray('https://paypal.com.secure-login.xyz/a').find((p) => p.real);
   assert.strictEqual(real.text, 'secure-login.xyz');
 });
+
+test('does not open a one-time link unless forced', async () => {
+  let visits = 0;
+  const fake = async () => { visits++; return { status: 200 }; };
+  const link = 'https://example.com/reset?token=abc';
+  assert.strictEqual((await followRedirects(link, fake)).skipped, true);
+  assert.strictEqual(visits, 0);
+  await followRedirects(link, fake, 10, true);
+  assert.strictEqual(visits, 1);
+});
