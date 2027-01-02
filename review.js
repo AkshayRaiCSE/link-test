@@ -1,32 +1,41 @@
-const net = require('node:net');
 const { analyzeUrl } = require('./analyze');
+const { checkLink } = require('./checks');
+const { xray, receipt } = require('./xray');
 
 // Turns the redirect result into a review a person can read
-function review({ chain, error }) {
+function review({ chain, error, status, download }) {
   const first = new URL(chain[0]);
   const last = new URL(chain[chain.length - 1]);
-  const { cleanLink } = analyzeUrl(last.href);
 
-  const trackers = new Map(); // look at every stop, not only the last
-  for (const link of chain) {
+  const trackers = new Map();
+  const found = new Map(); // a Map avoids repeating the same warning
+  const add = (text, serious = false) => found.set(text, serious);
+
+  for (const link of chain) { // check every stop, not only the last
     for (const t of analyzeUrl(link).found) trackers.set(t.name, t.meaning);
+    for (const w of checkLink(link)) add(w.text, w.serious);
   }
 
-  const warnings = [];
-  if (error) warnings.push(`Could not finish checking: ${error}`);
-  if (last.protocol === 'http:') warnings.push('The link is not encrypted (no https)');
-  if (first.hostname !== last.hostname) warnings.push(`It sends you to a different site: ${last.hostname}`);
-  if (chain.some((l) => new URL(l).hostname.includes('xn--'))) warnings.push('The name uses special letters that can imitate another site');
-  if (chain.some((l) => net.isIP(new URL(l).hostname.replace(/[[\]]/g, '')))) warnings.push('It uses a number address instead of a site name');
-  if (chain.some((l) => new URL(l).username)) warnings.push('It has an "@" trick that can hide the real site');
-  if (trackers.size) warnings.push('It carries tracking information');
+  // Things only the journey can show
+  if (first.hostname !== last.hostname) add(`Sends you to a different site: ${last.hostname}`);
+  if (chain.length > 3) add('Bounces through many redirects');
+  if (chain.some((l, i) => i && l.startsWith('http:') && chain[i - 1].startsWith('https:'))) add('Drops from https to http on the way', true);
+  if (download) add('The site tries to download a file', true);
+  if (status >= 400) add(`The site replied with an error (${status})`);
+  if (error) add(`Could not finish checking: ${error}`);
+  if (trackers.size) add('Carries tracking information');
+
+  const warnings = [...found.keys()];
+  const serious = [...found.values()].includes(true);
 
   return {
     chain,
-    cleanLink,
+    xray: { pasted: xray(chain[0]), final: xray(last.href) },
+    receipt: receipt(chain),
+    cleanLink: analyzeUrl(last.href).cleanLink,
     warnings,
     trackers: [...trackers].map(([name, meaning]) => ({ name, meaning })),
-    verdict: warnings.length ? 'Be careful' : 'No warnings found',
+    verdict: serious ? 'Avoid this link' : warnings.length ? 'Be careful' : 'No warnings found',
   };
 }
 

@@ -40,7 +40,8 @@ function visit(url) {
 
     const lib = url.protocol === 'https:' ? https : http;
     const request = lib.get(url, { lookup: safeLookup, signal: AbortSignal.timeout(5000) }, (reply) => {
-      resolve({ status: reply.statusCode, location: reply.headers.location });
+      const download = /attachment/i.test(reply.headers['content-disposition'] || '');
+      resolve({ status: reply.statusCode, location: reply.headers.location, download });
       reply.destroy(); // stop here, don't download the page
     });
     request.on('error', reject);
@@ -54,8 +55,8 @@ async function followRedirects(link, visitOne = visit, limit = 10) {
 
   try {
     for (let i = 0; i < limit; i++) {
-      const { status, location } = await visitOne(url);
-      if (status < 300 || status >= 400 || !location) return { chain, status };
+      const { status, location, download } = await visitOne(url);
+      if (status < 300 || status >= 400 || !location) return { chain, status, download };
       url = new URL(location, url); // location can be a short path
       chain.push(url.href);
     }

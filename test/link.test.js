@@ -27,3 +27,19 @@ test('warns when a link moves to another site', () => {
   const result = review({ chain: ['https://a.com/', 'https://b.com/'] });
   assert.strictEqual(result.verdict, 'Be careful');
 });
+
+test('warns about a bait download link that does not redirect', () => {
+  const result = review({ chain: ['https://a.com/x_redeem_gift.zip'], status: 200 });
+  assert.strictEqual(result.warnings.length, 2);
+});
+
+test('catches a fake brand site but not the real one', () => {
+  assert.strictEqual(review({ chain: ['https://paypa1-secure.com/'] }).verdict, 'Avoid this link');
+  assert.strictEqual(review({ chain: ['https://www.paypal.com/'] }).verdict, 'No warnings found');
+});
+
+test('x-ray finds the real site behind a disguise', () => {
+  const { xray } = require('../xray');
+  const real = xray('https://paypal.com.secure-login.xyz/a').find((p) => p.real);
+  assert.strictEqual(real.text, 'secure-login.xyz');
+});
