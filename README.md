@@ -1,17 +1,17 @@
 # Link Test
 
-Paste a link and see where it really goes, and what it reveals about you, before you open it.
+Paste a link and check where it actually connects to, and what it reveals about you, before you open it.
 
 **Live demo:** https://link-test-9ras.onrender.com
 (Free hosting sleeps when idle, so the first load can be slow.)
 
 ## The problem
 
-Ads and shared links often bounce through other sites before reaching the page, and carry hidden details about where you clicked from. You only find out after opening them.
+Ads and shared links often bounce through other sites before reaching the page, and carry hidden details about where you clicked from, Which you usually find out after opening them.
 
 ## How it works
 
-1. The server, not your browser, follows the redirects one step at a time, reading only the reply headers.
+1. The server and not the browser, follows the redirects one step at a time, reading only the reply headers.
 2. Every stop is checked: https, the "@" trick, number addresses, look-alike brand names, risky endings, downloads, bait words, hidden links and trackers.
 3. You get a verdict: **No warnings found**, **Be careful** or **Avoid this link**.
 4. **Link X-ray** cuts the link into labelled pieces and boxes the real site name.
@@ -69,4 +69,4 @@ GitHub Actions runs them on every push. They check that:
 
 ## AI use
 
-Built with help from Claude (AI), which wrote code and explained it to me.
+Built with help from Claude.
