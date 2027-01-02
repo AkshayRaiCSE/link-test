@@ -21,9 +21,13 @@ The target site still receives a request, but from the server, without your IP a
 
 **Safety:** private and local addresses are blocked at every step, so the checker cannot be used to reach its own network (SSRF).
 
-## Screenshot
+## Screenshots
 
-![A checked link](screenshot.png)
+![Screenshot 1](screenshot1.png)
+
+![Screenshot 2](screenshot2.png)
+
+![Screenshot 3](screenshot3.png)
 
 ## Tech stack
 
