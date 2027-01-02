@@ -66,6 +66,7 @@ GitHub Actions runs them on every push. They check that:
 - It does not read the page, check the site's age or use a scam blocklist.
 - The privacy receipt shows what a site typically receives, not what it actually stores.
 - There is no limit on how often someone can call the checker.
+- Links are sent to the server to be checked, so don't paste private links, such as password resets or secret share links.
 
 ## AI use
 
