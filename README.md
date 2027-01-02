@@ -16,6 +16,7 @@ Ads and shared links often bounce through other sites before reaching the page, 
 3. You get a verdict: **No warnings found**, **Be careful** or **Avoid this link**.
 4. **Link X-ray** cuts the link into labelled pieces and boxes the real site name.
 5. **Privacy receipt** lists what each site would typically receive if you opened the link yourself.
+6. If there is an OTP link, some links gets used up on visit, therefore as a caution layer, it displays a precaution and an option to check anyway.
 
 The target site still receives a request, but from the server, without your IP address or cookies.
 
@@ -64,7 +65,6 @@ GitHub Actions runs them on every push. They check that:
 - The lists of trackers, brands, bait words and site endings are short, so some scams pass and some harmless links are flagged.
 - It does not read the page, check the site's age or use a scam blocklist.
 - The privacy receipt shows what a site typically receives, not what it actually stores.
-- Checking a one-time link (such as a password reset) may use it up.
 - There is no limit on how often someone can call the checker.
 
 ## AI use
