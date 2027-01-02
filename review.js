@@ -21,7 +21,8 @@ function review({ chain, error, status, download }) {
   if (chain.length > 3) add('Bounces through many redirects');
   if (chain.some((l, i) => i && l.startsWith('http:') && chain[i - 1].startsWith('https:'))) add('Drops from https to http on the way', true);
   if (download) add('The site tries to download a file', true);
-  if (status >= 400) add(`The site replied with an error (${status})`);
+  if (status === 401 || status === 403) add('The site did not let the checker in, so this result is incomplete');
+  else if (status >= 400) add(`The site replied with an error (${status})`);
   if (error) add(`Could not finish checking: ${error}`);
   if (trackers.size) add('Carries tracking information');
 
